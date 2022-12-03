@@ -1,0 +1,10 @@
+{
+  "name": "bounce-disabler",
+  "version": "1.0.0",
+  "description": "Disables the bounce effect in webkit browsers (mostly iOS)",
+  "main": "dist/index.js",
+  "repository": "https://gitlab.obergodmar.ru/obergodmar/bounce-disabler",
+  "author": "obergodmar",
+  "license": "UNLICENCED",
+  "private": false
+}
