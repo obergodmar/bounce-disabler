@@ -1,0 +1,7 @@
+.DS_Store
+*.svg
+*.drawio
+*.png
+*.jpeg
+*.jpg
+.npmrc

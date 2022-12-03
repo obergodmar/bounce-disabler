@@ -1,0 +1,21 @@
+image: node:14.17.6
+
+cache:
+  paths:
+    - node_modules/
+
+stages:
+  - build
+
+build:
+  variables:
+    CI_JOB_TOKEN: $CI_JOB_TOKEN
+  stage: build
+  script:
+    - yarn
+    - yarn build
+    - npm config set registry https://registry.develop-obergodmar.ru/
+    - npm config set -- '//registry.develop-obergodmar.ru/:_authToken' "$CI_JOB_TOKEN"
+    - yarn publish
+  only:
+    - master

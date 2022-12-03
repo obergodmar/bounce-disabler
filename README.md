@@ -1,0 +1,1 @@
+# Disables the bounce effect in webkit browsers (mostly iOS)

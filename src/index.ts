@@ -1,5 +1,3 @@
-
-
 export class BounceDisabler {
   private startX = 0
   private startY = 0
@@ -45,7 +43,7 @@ export class BounceDisabler {
     }
 
     /**
-     * Не нашлось ни одного родителя со скроллом - отключаем скролл
+     * There are no parents with scroll, so disable it
      */
     e.preventDefault()
   }
@@ -58,29 +56,35 @@ export class BounceDisabler {
     }
 
     this.startX = touches[0].screenX
+
     this.startY = touches[0].screenY
   }
 
   public enable(): void {
     window.addEventListener('touchstart', this.onTouchStart, { passive: false })
+
     window.addEventListener('touchmove', this.onTouchMove, { passive: false })
   }
 
   public disable(): void {
     window.removeEventListener('touchstart', this.onTouchStart, false)
+
     window.removeEventListener('touchmove', this.onTouchMove, false)
   }
 
   static supported(): boolean {
     const testDiv = document.createElement('div')
+
     document.documentElement.appendChild(testDiv)
-    // @ts-expect-error Свойства WebkitOverflowScrolling нет в CSSStyleDeclaration
+
+    // @ts-expect-error The prop WebkitOverflowScrolling isn't in CSSStyleDeclaration for some reason
     testDiv.style.WebkitOverflowScrolling = 'touch'
     const isScrollSupported =
       'getComputedStyle' in window &&
       window
         .getComputedStyle(testDiv)
         .getPropertyValue('-webkit-overflow-scrolling') === 'touch'
+
     document.documentElement.removeChild(testDiv)
 
     return isScrollSupported
@@ -95,14 +99,14 @@ function isZoomGesture(touches: NonEmptyArray<Touch>) {
   const ratio = window.innerWidth / window.document.documentElement.clientWidth
 
   /**
-   * Зум одним пальцем и тапом невозможен
+   * Can't zoom with one finger
    */
   if (touches.length === 1) {
     return false
   }
 
   /**
-   * Если соотношение не идентичное, значит был применен scale
+   * If isn't identical then there is scale
    */
   return ratio !== 1
 }
@@ -113,9 +117,7 @@ function isHorizontalScroll(
   touches: NonEmptyArray<Touch>,
 ) {
   /**
-   * Лимит, при котором не случится вертикального скролла, но и
-   * горизонтальный скролл не будет мукой (двигаться пальцем горизонтально по
-   * прямой достаточно неудобно)
+   * This is the limit for horizontal scroll which won't trigger the vertical one
    */
   const VERTICAL_LIMIT = 10
 
@@ -128,7 +130,7 @@ function isHorizontalScroll(
 }
 
 /**
- * На случай, если в будущем будет range элемент, проигнорируем его
+ * Detect range element
  */
 function isRangeElement(element: HTMLElement) {
   return (
@@ -144,29 +146,30 @@ function isScrollable(element: HTMLElement) {
   const height = parseInt(style.getPropertyValue('height'), 10)
 
   /**
-   * Определяем, может ли элемент сроллиться
+   * Detecting if the element is scrollable
    */
   const scrollable =
     scrolling === 'touch' && (overflowY === 'auto' || overflowY === 'scroll')
+
   const canScroll = element.scrollHeight > element.offsetHeight
 
   if (scrollable && canScroll) {
     return (startY: number, currentY: number) => {
       /**
-       * Определяем по тачам юзера куда он движется
+       * Detecting where a user is going
        */
       const up = startY <= currentY
       const down = startY >= currentY
 
       /**
-       * Если вверх или вниз, а там не будет места, то страница будет баунситься
+       * If a user is going up and there is no space then there will be bounce
        */
       const isAtTop = up && element.scrollTop === 0
       const isAtBottom =
         down && element.scrollHeight - element.scrollTop === height
 
       /**
-       * Произойдет ли баунс
+       * Will be bounce
        */
       return isAtTop || isAtBottom
     }
@@ -175,7 +178,9 @@ function isScrollable(element: HTMLElement) {
   return false
 }
 
+export default BounceDisabler
+
 type NonEmptyArray<T extends any = any> = [T, ...T[]]
 function toNonEmpty<T>(arr: T[]): NonEmptyArray<T> | null {
-    return arr.length > 0 ? (arr as NonEmptyArray<T>) : null
-  }
+  return arr.length > 0 ? (arr as NonEmptyArray<T>) : null
+}
